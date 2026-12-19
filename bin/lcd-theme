@@ -1,0 +1,70 @@
+#!/bin/bash
+# Change what the AIO cooler screen shows (restarts the screen app in the tray).
+#
+#   lcd-theme shuffle     show a random GIF from the pool (~/Pictures/lcd-gifs)
+#   lcd-theme NAME        switch layout: purple-temps, purple-clock, purple-gaming, original
+#   lcd-theme             list layouts
+#
+# The pool is just a folder: drop GIFs or short videos in, delete ones you're
+# bored of.
+set -euo pipefail
+
+THEMES="$HOME/.config/lcd-themes"
+POOL="$HOME/Pictures/lcd-gifs"
+CACHE="$THEMES/media/pool"
+CFG="$HOME/.config/thermalright-lcd-control/config/config_5302_0416_1_2.yaml"
+STATE="$THEMES/.current"
+
+[ -f "$THEMES/original.yaml" ] || cp "$CFG" "$THEMES/original.yaml"
+
+# The app can't reload from outside, so: stop it, write its config, start it
+# again minimised in the tray (takes a few seconds).
+show() {
+    local tmp="$CFG.tmp"
+    cat > "$tmp"
+    pkill -f 'thermalright_lcd_control.main_app' 2>/dev/null || true
+    for _ in $(seq 50); do pgrep -f 'thermalright_lcd_control.main_app' >/dev/null || break; sleep 0.1; done
+    mv "$tmp" "$CFG"   # after it has exited, so it can't write its old config back
+    setsid -f thermalright-lcd-control-app --minimized >/dev/null 2>&1 < /dev/null
+}
+
+shuffle() {
+    shopt -s nullglob nocaseglob
+    local files=("$POOL"/*.{gif,mp4,webm,mkv,mov})
+    shopt -u nocaseglob
+    [ ${#files[@]} -gt 0 ] || { echo "No GIFs in $POOL"; exit 1; }
+    local last; last=$(cat "$STATE" 2>/dev/null || true)
+    local src
+    for _ in 1 2 3 4 5; do
+        src=${files[RANDOM % ${#files[@]}]}
+        [ "gif:$(basename "$src")" != "$last" ] && break
+    done
+    # Convert once (crop to 320x240, 15 fps, max 20 s); cached by file name + date.
+    mkdir -p "$CACHE"
+    local key out
+    key=$(printf '%s %s' "$(basename "$src")" "$(stat -c %Y "$src")" | md5sum | cut -c1-12)
+    out="$CACHE/$key.gif"
+    [ -f "$out" ] || ffmpeg -loglevel error -y -t 20 -i "$src" -vf \
+        "fps=15,scale=320:240:force_original_aspect_ratio=increase,crop=320:240,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer" \
+        "$out"
+    sed "s|GIF_PATH|$out|" "$THEMES/gif.yaml" | show
+    echo "gif:$(basename "$src")" > "$STATE"
+    echo "Showing: $(basename "$src")"
+}
+
+case "${1:-}" in
+    "")
+        cur=$(cat "$STATE" 2>/dev/null || true)
+        echo "Now showing: ${cur:-unknown}"; echo "Layouts:"
+        for f in "$THEMES"/*.yaml; do
+            t=$(basename "$f" .yaml); [ "$t" = gif ] && continue; echo "  $t"
+        done
+        echo "GIF pool: $(find "$POOL" -maxdepth 1 -type f | wc -l) files in $POOL" ;;
+    shuffle|gif) shuffle ;;
+    -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *)
+        [ -f "$THEMES/$1.yaml" ] || { echo "No layout called '$1'. Run lcd-theme to list them."; exit 1; }
+        show < "$THEMES/$1.yaml"
+        echo "$1" > "$STATE"
+        echo "Showing: $1" ;;
+esac

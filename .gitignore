@@ -1,0 +1,6 @@
+*.gif
+*.mp4
+*.webm
+*.mkv
+*.mov
+__pycache__/
