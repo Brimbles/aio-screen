@@ -2,6 +2,8 @@
 # Change what the AIO cooler screen shows (restarts the screen app in the tray).
 #
 #   lcd-theme shuffle     show a random GIF from the pool (~/Pictures/lcd-gifs)
+#   lcd-theme gif WORDS   show the pool GIF whose name contains WORDS, e.g. lcd-theme gif totoro girl
+#                         (or give a path to any GIF/video file)
 #   lcd-theme NAME        switch layout: purple-temps, purple-clock, purple-gaming, original
 #   lcd-theme             list layouts
 #
@@ -28,17 +30,41 @@ show() {
     setsid -f thermalright-lcd-control-app --minimized >/dev/null 2>&1 < /dev/null
 }
 
-shuffle() {
+pool_files() {
     shopt -s nullglob nocaseglob
-    local files=("$POOL"/*.{gif,mp4,webm,mkv,mov})
+    files=("$POOL"/*.{gif,mp4,webm,mkv,mov})
     shopt -u nocaseglob
     [ ${#files[@]} -gt 0 ] || { echo "No GIFs in $POOL"; exit 1; }
+}
+
+shuffle() {
+    local files; pool_files
     local last; last=$(cat "$STATE" 2>/dev/null || true)
     local src
     for _ in 1 2 3 4 5; do
         src=${files[RANDOM % ${#files[@]}]}
         [ "gif:$(basename "$src")" != "$last" ] && break
     done
+    show_gif "$src"
+}
+
+# A path, or words matched (any case, in any order) against pool file names.
+pick() {
+    if [ -f "$1" ]; then show_gif "$1"; return; fi
+    local files matches=() f w b ok; pool_files
+    for f in "${files[@]}"; do
+        ok=1; for w in $1; do b=${f##*/}; [[ "${b,,}" == *"${w,,}"* ]] || { ok=0; break; }; done
+        [ $ok = 1 ] && matches+=("$f")
+    done
+    case ${#matches[@]} in
+        0) echo "No GIF in the pool matches '$1'"; exit 1 ;;
+        1) show_gif "${matches[0]}" ;;
+        *) echo "'$1' matches more than one GIF:"; printf '  %s\n' "${matches[@]##*/}"; exit 1 ;;
+    esac
+}
+
+show_gif() {
+    local src="$1"
     # Convert once (crop to 320x240, 15 fps, max 20 s); cached by file name + date.
     mkdir -p "$CACHE"
     local key out
@@ -60,8 +86,9 @@ case "${1:-}" in
             t=$(basename "$f" .yaml); [ "$t" = gif ] && continue; echo "  $t"
         done
         echo "GIF pool: $(find "$POOL" -maxdepth 1 -type f | wc -l) files in $POOL" ;;
-    shuffle|gif) shuffle ;;
-    -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;
+    shuffle) shuffle ;;
+    gif) shift; [ $# -gt 0 ] && pick "$*" || shuffle ;;
+    -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
     *)
         [ -f "$THEMES/$1.yaml" ] || { echo "No layout called '$1'. Run lcd-theme to list them."; exit 1; }
         show < "$THEMES/$1.yaml"

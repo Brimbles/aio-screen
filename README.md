@@ -17,6 +17,7 @@ This links `lcd-theme` into `~/.local/bin`, copies the backgrounds, and generate
 | Command | What it does |
 |---|---|
 | `lcd-theme shuffle` | Show a random GIF from the pool, with clock, date and CPU/GPU temps |
+| `lcd-theme gif totoro girl` | Show the pool GIF whose name contains those words (or give a file path) |
 | `lcd-theme purple-temps` | Big CPU and GPU temperatures, clock and date |
 | `lcd-theme purple-clock` | Big clock and date, small temperatures |
 | `lcd-theme purple-gaming` | Temps, usage and clock speeds for CPU and GPU |
