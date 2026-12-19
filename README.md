@@ -45,16 +45,22 @@ Apply it by hand with:
 openrgb --profile fans-ram-pink
 ```
 
-The motherboard's RGB controller resets to its own default colour (yellow) when the PC wakes from sleep. `openrgb/openrgb-resume.service` reapplies the profile after every wake. It's a system service, so install it with:
+The RAM only shows up in OpenRGB with `acpi_enforce_resources=lax` on the kernel command line, because the AMD SMBus is otherwise reserved by ACPI.
+
+## After sleep
+
+Two things break when the PC wakes from sleep, and each has a small system service in `systemd/` that runs once after every wake:
+
+- **`openrgb-resume.service`**: the motherboard's RGB controller resets to its own default colour (yellow), so this reapplies the OpenRGB profile. It runs OpenRGB as the user in its `User=` line, so change that if yours differs.
+- **`aio-screen-resume.service`**: the AIO screen's controller can hang and stay blank, so this runs `bin/aio-screen-reconnect`, which disconnects and reconnects the screen over USB. Thermalright LCD Control notices and starts drawing again without restarting.
+
+Install them with:
 
 ```bash
-sudo cp openrgb/openrgb-resume.service /etc/systemd/system/
-sudo systemctl enable openrgb-resume.service
+sudo cp bin/aio-screen-reconnect /usr/local/bin/
+sudo cp systemd/*.service /etc/systemd/system/
+sudo systemctl enable openrgb-resume.service aio-screen-resume.service
 ```
-
-It runs OpenRGB as the user named in its `User=` line, so change that if yours differs.
-
-The RAM only shows up in OpenRGB with `acpi_enforce_resources=lax` on the kernel command line, because the AMD SMBus is otherwise reserved by ACPI.
 
 ## Requirements
 

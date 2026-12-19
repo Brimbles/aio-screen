@@ -1,0 +1,12 @@
+[Unit]
+Description=Reconnect the AIO cooler screen after waking from sleep
+# The screen's controller can hang over sleep and stay blank until it is reconnected.
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 2
+ExecStart=/usr/local/bin/aio-screen-reconnect
+
+[Install]
+WantedBy=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target

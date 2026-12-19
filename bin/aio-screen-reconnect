@@ -1,0 +1,13 @@
+#!/bin/sh
+# Disconnect and reconnect the AIO screen (USB 0416:5302) in software, as if it
+# had been unplugged. Its controller can hang after the PC sleeps; Thermalright
+# LCD Control notices the reconnect and starts drawing again by itself.
+# Needs root (run by aio-screen-resume.service after waking).
+for d in /sys/bus/usb/devices/*; do
+    [ "$(cat "$d/idVendor" 2>/dev/null)" = 0416 ] || continue
+    [ "$(cat "$d/idProduct" 2>/dev/null)" = 5302 ] || continue
+    echo 0 > "$d/authorized"
+    sleep 2
+    echo 1 > "$d/authorized"
+    echo "Reconnected AIO screen at $d"
+done
