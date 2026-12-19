@@ -45,6 +45,15 @@ Apply it by hand with:
 openrgb --profile fans-ram-pink
 ```
 
+The motherboard's RGB controller resets to its own default colour (yellow) when the PC wakes from sleep. `openrgb/openrgb-resume.service` reapplies the profile after every wake. It's a system service, so install it with:
+
+```bash
+sudo cp openrgb/openrgb-resume.service /etc/systemd/system/
+sudo systemctl enable openrgb-resume.service
+```
+
+It runs OpenRGB as the user named in its `User=` line, so change that if yours differs.
+
 The RAM only shows up in OpenRGB with `acpi_enforce_resources=lax` on the kernel command line, because the AMD SMBus is otherwise reserved by ACPI.
 
 ## Requirements

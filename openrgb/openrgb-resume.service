@@ -1,0 +1,13 @@
+[Unit]
+Description=Reapply the OpenRGB profile after waking from sleep
+# The motherboard's RGB controller resets to its own default colour on wake.
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+[Service]
+Type=oneshot
+User=benj
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/bin/openrgb --noautoconnect --profile fans-ram-pink
+
+[Install]
+WantedBy=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
