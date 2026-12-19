@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenRGB
+Comment=Apply fan and RAM lighting profile at login
+Exec=openrgb --startminimized --profile fans-ram-pink
+Icon=OpenRGB
+Terminal=false
+X-GNOME-Autostart-enabled=true

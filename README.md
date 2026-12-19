@@ -35,8 +35,21 @@ GIFs aren't included in this repo.
 
 Edit `make-themes.py` (colours, fonts, positions), then run `python3 make-themes.py` and switch to the layout again.
 
+## RGB lighting (OpenRGB)
+
+`openrgb/fans-ram-pink.json` is an OpenRGB profile that sets the case's 5 ARGB fans (on the Gigabyte A520I AC's RGB Fusion 2 header, sized to 80 LEDs) and both ENE RGB RAM sticks to static purple (`#800080`). `install.sh` copies it into `~/.config/OpenRGB/profiles` and adds `openrgb/openrgb.desktop` as a login item, so OpenRGB starts minimised and applies it.
+
+Apply it by hand with:
+
+```bash
+openrgb --profile fans-ram-pink
+```
+
+The RAM only shows up in OpenRGB with `acpi_enforce_resources=lax` on the kernel command line, because the AMD SMBus is otherwise reserved by ACPI.
+
 ## Requirements
 
 - Thermalright LCD Control 2.1 or later
 - `ffmpeg`
 - Python 3
+- OpenRGB (for the lighting profile)
