@@ -10,6 +10,9 @@ ln -sf "$REPO/make-themes.py" "$THEMES/make-themes.py"
 cp "$REPO"/media/*.png "$THEMES/media/"
 python3 "$REPO/make-themes.py"
 
+# Starter GIFs for the pool (never overwrites files already there).
+cp -n "$REPO"/gifs/*.gif "$HOME/Pictures/lcd-gifs/"
+
 # OpenRGB: purple fans and RAM, applied at login.
 if command -v openrgb >/dev/null; then
     mkdir -p "$HOME/.config/OpenRGB/profiles" "$HOME/.config/autostart"

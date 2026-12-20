@@ -30,7 +30,7 @@ Each change takes a few seconds while the app restarts.
 
 The pool is the folder `~/Pictures/lcd-gifs`. Add or delete GIFs or short videos (`.mp4`, `.webm`, `.mkv`, `.mov`) there at any time. A clip is cropped to 320×240 at 15 fps, trimmed to 20 seconds, and cached in `~/.config/lcd-themes/media/pool` the first time it's picked.
 
-GIFs aren't included in this repo.
+`install.sh` adds four starter GIFs from `gifs/`: a purple spiral, Conway's Game of Life, a plasma effect and the Rule 110 cellular automaton. They were generated for this repo with ffmpeg's built-in test sources, so there's no copyright to worry about: they're released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) and you can use them for anything. Any other GIFs you add to the pool stay out of the repo.
 
 ## Changing the layouts
 

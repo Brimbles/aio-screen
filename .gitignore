@@ -4,3 +4,4 @@
 *.mkv
 *.mov
 __pycache__/
+!gifs/*.gif
